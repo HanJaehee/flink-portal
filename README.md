@@ -6,6 +6,19 @@ discovered cluster, with optional monitoring for the Flink Kubernetes Operator.
 
 Built with Kotlin, Spring Boot MVC, and the Fabric8 Kubernetes client.
 
+## Flink version compatibility
+
+Portal has been tested on a Kubernetes cluster with **Flink 2.3.0 and 2.3.1**
+and Flink Kubernetes Operator **1.16.1**. As of December 9, 2026, 2.3.1 is the
+latest stable Flink release. [Apache Flink releases and Operator compatibility](https://flink.apache.org/downloads/)
+
+| Flink runtime | Portal verification |
+| --- | --- |
+| 2.3.1 | A running Application job was discovered through Portal. The proxy served the Flink dashboard and reported version 2.3.1. All seven read-only MCP tools returned results for this cluster. |
+| 2.3.0 | Application and Session deployments verified on Kubernetes, including job discovery, UI proxying and MCP reads. |
+| 1.20.x (LTS), 2.0.x, 2.1.x, 2.2.x | Listed as compatible with Operator 1.16.1. Portal still needs end-to-end testing on these versions. |
+| 1.19.x | Listed as compatible with Operator 1.16.1. A Portal regression test covers the MCP metrics query using a simulated Flink response. Busy and backpressure are available when reported by Flink. Data skew is returned as `null`. |
+
 ## Clusters
 
 The screenshots below show the Portal UI with synthetic example data.
@@ -235,8 +248,7 @@ node --test src/test/*.test.mjs # Node.js 22+
 Tests cover namespace isolation, ownership and UID replacement, EndpointSlice
 readiness, API errors/pagination, snapshot expiry/concurrent reads, proxy header
 filtering, redirect handling, credentials, streaming cancellation, and API output.
-Real-cluster acceptance uses Flink Kubernetes Operator 1.16.1 and Flink 2.3.0.
-Older Flink UI versions have not been verified.
+See [Flink version compatibility](#flink-version-compatibility) for real-cluster coverage.
 
 Personal kubeconfig files, demo deployment manifests and local verification
 settings are intentionally excluded from this repository.
