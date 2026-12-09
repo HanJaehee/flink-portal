@@ -50,6 +50,15 @@ spec:
               value: {{ join "," .Values.portal.operatorMonitor.namespaces | quote }}
             - name: PORTAL_REFRESH_MS
               value: {{ .Values.portal.refreshMs | quote }}
+            {{- if .Values.mcp.enabled }}
+            - name: PORTAL_MCP_ENABLED
+              value: "true"
+            - name: PORTAL_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "mcp.existingSecret is required when mcp.enabled is true" .Values.mcp.existingSecret | quote }}
+                  key: {{ .Values.mcp.tokenKey | quote }}
+            {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:

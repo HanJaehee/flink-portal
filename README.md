@@ -105,16 +105,45 @@ whole-body buffering. Servlet requests use Java 21 virtual threads; proxy reads
 and writes are synchronous and close the upstream on completion or write failure.
 The browser refreshes the list every five seconds independently of the backend interval.
 
+## Flink MCP (optional)
+
+Enable the read-only MCP endpoint with `PORTAL_MCP_ENABLED=true` and
+`PORTAL_MCP_TOKEN` set to a random bearer token of at least 32 printable
+characters without spaces. In Kubernetes, use the
+[Helm values and an existing Secret](charts/flink-portal/README.md#flink-mcp-optional).
+Connect a native MCP client to `/mcp` using Streamable HTTP and send the token
+with every request as an `Authorization: Bearer` header.
+
+| Tool | What it reads |
+| --- | --- |
+| `list_flink_jobs` | Clusters and jobs in the configured discovery namespaces |
+| `get_job_health` | Job state, vertex parallelism, busy, backpressure and data skew percentages |
+| `get_job_checkpoints` | Job checkpoint counts, latest completion and failure |
+| `get_vertex_backpressure` | Sample time and per-subtask busy, idle and backpressure percentages |
+| `get_jobmanager` | Configured resources and live JVM CPU, memory, thread and GC metrics |
+| `list_taskmanagers` | TaskManagers, slots and memory configuration |
+| `get_taskmanager` | A TaskManager's resources and JVM metrics |
+
+Busy and backpressure use the maximum subtask value, rounded to whole
+percentages as in the Flink graph. Flink 1.20 and later report skew for
+`numRecordsInPerSecond`. Missing metrics are `null`. Fetch any additional
+vertices using the returned `nextVertexOffset`. If `partial` is true, the time
+budget expired and the offset identifies the first unreturned vertex. If the first vertex times out, the tool returns a retryable
+error. JobManager and TaskManager
+metrics describe the cluster and are shared by jobs in a session cluster.
+JVM CPU load is a ratio, memory metrics are in bytes, and GC time is in
+milliseconds.
+
 ## Deploy in Kubernetes with Helm
 
 The reusable chart is in [`charts/flink-portal`](charts/flink-portal/README.md).
-The chart defaults to [`hindsighta/flink-portal:0.3.0`](https://hub.docker.com/r/hindsighta/flink-portal)
-(full reference: `docker.io/hindsighta/flink-portal:0.3.0`). Release images support
+The chart defaults to [`hindsighta/flink-portal:0.4.0`](https://hub.docker.com/r/hindsighta/flink-portal)
+(full reference: `docker.io/hindsighta/flink-portal:0.4.0`). Release images support
 linux/amd64 and linux/arm64 and are published publicly by the release workflow.
 Wait for successful publication before installing a new release version.
 
 ```sh
-docker pull hindsighta/flink-portal:0.3.0
+docker pull hindsighta/flink-portal:0.4.0
 helm upgrade --install flink-portal charts/flink-portal \
   --namespace flink-portal --create-namespace \
   --set 'portal.namespaces={team-a,team-b}' \
@@ -263,14 +292,14 @@ GitHub Packages to allow anonymous installs.
 For each release, update `charts/flink-portal/Chart.yaml` with a new, unused chart
 `version` and set `appVersion` to the application release version. Keep the default
 image repository as `hindsighta/flink-portal` and `image.tag` empty (or set to that
-same application version). For example, an app release `0.3.0` can use chart
-`0.3.0` and `appVersion: "0.3.0"`. Commit and merge these changes before tagging:
+same application version). For example, an app release `0.4.0` can use chart
+`0.4.0` and `appVersion: "0.4.0"`. Commit and merge these changes before tagging:
 
 ```sh
 git switch main
 git pull --ff-only
-git tag -a v0.3.0 -m 'Release 0.3.0'
-git push origin v0.3.0
+git tag -a v0.4.0 -m 'Release 0.4.0'
+git push origin v0.4.0
 ```
 
 Publishing validates that the tagged commit belongs to `main`, the tag matches
@@ -284,7 +313,7 @@ After successful publication and the package visibility change:
 
 ```sh
 helm upgrade --install flink-portal oci://ghcr.io/hanjaehee/charts/flink-portal \
-  --version 0.3.0 --namespace flink-portal --create-namespace \
+  --version 0.4.0 --namespace flink-portal --create-namespace \
   --set 'portal.namespaces={team-a,team-b}'
 ```
 

@@ -17,6 +17,10 @@ portal:
   operatorMonitor:
     enabled: false
     namespaces: [flink-operator] # Existing namespaces containing Operator Deployments.
+mcp:
+  enabled: false
+  existingSecret: "" # Secret in the Helm release namespace.
+  tokenKey: token
 service:
   port: 8080
 ingress:

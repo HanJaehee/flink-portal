@@ -11,7 +11,7 @@ connects to Portal. Flink Operator CRDs and native Flink deployments must exist.
 
 ## Install
 
-The default image reference is [`hindsighta/flink-portal:0.3.0`](https://hub.docker.com/r/hindsighta/flink-portal).
+The default image reference is [`hindsighta/flink-portal:0.4.0`](https://hub.docker.com/r/hindsighta/flink-portal).
 The release workflow publishes linux/amd64 and linux/arm64 images publicly.
 Wait for publication to finish before installing a new release; no image pull
 Secret is required for a published public image.
@@ -139,3 +139,25 @@ must allow SSE and avoid response buffering. Metrics/Prometheus is not required.
 
 Portal has no built-in authentication. Its existing trusted-network or authenticated
 Ingress boundary also protects the operational events and logs exposed by this option.
+
+## Flink MCP (optional)
+
+Create an existing Secret in the release namespace with a random bearer token
+(at least 32 printable characters without spaces), then enable the endpoint.
+
+```yaml
+mcp:
+  enabled: true
+  existingSecret: flink-portal-mcp
+  tokenKey: token
+```
+
+Connect a native MCP client to `/mcp` via Streamable HTTP. Send the token as
+an `Authorization: Bearer` header on every request. Use port-forwarding for
+local access or trusted HTTPS for remote access. A root-path Portal Ingress also
+routes `/mcp` when enabled. Any token holder can read the configured Flink
+discovery namespaces. MCP reuses Portal's existing access and needs no extra
+Kubernetes RBAC grants. Restart Portal after rotating the Secret value so the
+environment variable updates.
+
+The endpoint is disabled by default. See the [read-only tools](../../README.md#flink-mcp-optional).
