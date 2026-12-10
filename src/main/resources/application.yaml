@@ -4,6 +4,18 @@ spring:
   threads:
     virtual:
       enabled: true
+  ai:
+    mcp:
+      server:
+        enabled: ${portal.mcp.enabled}
+        name: flink-portal
+        protocol: STATELESS
+        streamable-http:
+          mcp-endpoint: /mcp
+        capabilities:
+          resource: false
+          prompt: false
+          completion: false
   main:
     banner-mode: "off"
 server:
@@ -17,3 +29,6 @@ portal:
   refresh-ms: ${PORTAL_REFRESH_MS:5000}
   operator-monitor-enabled: ${PORTAL_OPERATOR_MONITOR_ENABLED:false}
   operator-namespaces: ${PORTAL_OPERATOR_NAMESPACES:flink-operator}
+  mcp:
+    enabled: ${PORTAL_MCP_ENABLED:false}
+    token: ${PORTAL_MCP_TOKEN:}

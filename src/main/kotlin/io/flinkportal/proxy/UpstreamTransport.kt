@@ -99,8 +99,13 @@ class HttpUpstreamTransport(
         }
     }
 
-    private fun readJson(cluster: ResolvedCluster, path: String, deadline: Long): JsonNode? {
-        exchangeWithin(cluster, ForwardRequest("GET", path, null, emptyMap()), deadline).use {
+    internal fun readJson(
+        cluster: ResolvedCluster,
+        path: String,
+        deadline: Long,
+        query: String? = null,
+    ): JsonNode? {
+        exchangeWithin(cluster, ForwardRequest("GET", path, query, emptyMap()), deadline).use {
             response ->
             if (apiServerHop && response.status in setOf(401, 403))
                 throw ServiceProxyAccessException()
