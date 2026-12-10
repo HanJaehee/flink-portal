@@ -8,15 +8,15 @@ Built with Kotlin, Spring Boot MVC, and the Fabric8 Kubernetes client.
 
 ## Flink version compatibility
 
-Portal has been tested on a Kubernetes cluster with **Flink 1.19.3, 1.20.6 (LTS), 2.3.0 and 2.3.1**
-and Flink Kubernetes Operator **1.16.1**. As of December 9, 2026, 2.3.1 is the
+The table lists the exact Flink runtime versions tested on Kubernetes with
+Flink Kubernetes Operator **1.16.1**. As of December 10, 2026, 2.3.1 is the
 latest stable Flink release. [Apache Flink releases and Operator compatibility](https://flink.apache.org/downloads/)
 
 | Flink runtime | Portal verification |
 | --- | --- |
 | 2.3.1 | A running Application job was discovered through Portal. The proxy served the Flink dashboard and reported version 2.3.1. All seven read-only MCP tools returned results for this cluster. |
 | 2.3.0 | Application and Session deployments verified on Kubernetes, including job discovery, UI proxying and MCP reads. |
-| 2.0.x, 2.1.x, 2.2.x | Listed as compatible with Operator 1.16.1. Portal still needs end-to-end testing on these versions. |
+| 2.2.2, 2.1.3, 2.0.2 | On each version, Portal discovered a running Application job, served its Flink dashboard and reported the exact runtime version through the proxy. All seven MCP tools returned results, including numeric busy, backpressure and data skew percentages. |
 | 1.20.6 (LTS) | Verified Application job discovery, the proxied Flink dashboard and all seven MCP tools. Job health returned numeric busy, backpressure and data skew percentages. |
 | 1.19.3 | Verified the same Application job and dashboard checks and all seven MCP tools. Job health returned numeric busy and backpressure percentages. Data skew was `null` on every sampled vertex. |
 
